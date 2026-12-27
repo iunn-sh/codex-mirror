@@ -26,21 +26,15 @@ func main() {
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
 
 	fileUrl := "https://law.moj.gov.tw/api/ch/law/json"
-	rawdir := filepath.Join(".", "raw")
-	err := os.MkdirAll(rawdir, os.ModePerm)
-	// rawdir, err := filepath.Abs("./raw")
-	if err != nil {
-		log.Error().Err(err).Send()
+	const rawdir, depotdir, mddir = "raw", "depot", "docs"
+	for _, dir := range []string{rawdir, depotdir, mddir} {
+		if err := os.MkdirAll(dir, os.ModePerm); err != nil {
+			log.Fatal().Err(err).Send()
+		}
 	}
 	zippath := filepath.Join(rawdir, "ChLaw.json.zip")
-	depotdir := filepath.Join(".", "depot")
-	err = os.MkdirAll(depotdir, os.ModePerm)
-	// depotdir, err := filepath.Abs("./depot")
-	if err != nil {
-		log.Error().Err(err).Send()
-	}
 
-	err = Cleanup(rawdir)
+	err := Cleanup(rawdir)
 	if err != nil {
 		log.Error().Err(err).Send()
 	}
@@ -67,10 +61,6 @@ func main() {
 	}
 
 	tmplfile := "law.tmpl"
-	mddir, err := filepath.Abs("./docs/")
-	if err != nil {
-		log.Error().Err(err).Send()
-	}
 	err = Cleanup(mddir)
 	if err != nil {
 		log.Error().Err(err).Send()
@@ -80,7 +70,7 @@ func main() {
 	if err != nil {
 		log.Error().Err(err).Send()
 	}
-	err = CopyFile(readmefile, mddir+"/index.md")
+	err = CopyFile(readmefile, filepath.Join(mddir, "index.md"))
 	if err != nil {
 		log.Error().Err(err).Send()
 	}
